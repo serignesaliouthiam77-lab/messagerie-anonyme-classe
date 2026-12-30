@@ -26,8 +26,8 @@ jobs:
           const fs = require('fs');
           const html = fs.readFileSync('index.html', 'utf8');
           const app = fs.readFileSync('app.js', 'utf8');
-          const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]));
-          const used = new Set([...app.matchAll(/\\$\\("([^"]+)"\\)/g)].map(m => m[1]));
+          const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]));
+          const used = new Set([...app.matchAll(/\$\("([^"]+)"\)/g)].map(m => m[1]));
           const missing = [...used].filter(id => !ids.has(id));
           if (missing.length) {
             console.error('Missing HTML IDs:', missing.join(', '));
