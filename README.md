@@ -20,7 +20,7 @@ Activer également l'inscription e-mail/mot de passe pour les comptes d'administ
 
 Le navigateur utilise uniquement l'URL du projet et sa clé publishable. Ne jamais placer une clé `service_role` ou une clé secrète dans le frontend.
 
-Les migrations SQL de structure et de sécurité doivent être appliquées au projet Supabase correspondant avant de tester la version multi-établissements.
+Les migrations de structure, d'administration, de modération et d'optimisation RLS sont déjà appliquées au projet Supabase DAKAR ANONYME V1.
 
 ## Premier démarrage administrateur
 1. Ouvrir l'application.
@@ -39,5 +39,6 @@ Le workflow `.github/workflows/validate.yml` vérifie la syntaxe JavaScript et l
 ## Limites et sécurité avant production
 - Les comptes anonymes ne sont pas récupérables après déconnexion, effacement des données du navigateur ou changement d'appareil.
 - Prévoir CAPTCHA, limitation anti-abus, procédure de signalement et règles de protection des mineurs avant un lancement public.
-- Les fonctions SQL SECURITY DEFINER restantes doivent faire l'objet d'une revue de sécurité.
+- Les fonctions SECURITY DEFINER internes sont rangées dans le schéma privé ; les RPC exposées sont SECURITY INVOKER. L'analyseur de sécurité Supabase ne remonte actuellement aucun avertissement.
+- Les index signalés comme inutilisés sont à réévaluer après l'arrivée de données réelles ; le projet est encore vide.
 - Tester les parcours avec des comptes de membre, modérateur de classe, modérateur d'établissement et propriétaire avant d'ouvrir l'application à tous.
