@@ -1,0 +1,37 @@
+name: Validate DAKAR ANONYME
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check supabase.js
+      - name: Check required UI elements
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const app = fs.readFileSync('app.js', 'utf8');
+          const ids = new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]));
+          const used = new Set([...app.matchAll(/\\$\\("([^"]+)"\\)/g)].map(m => m[1]));
+          const missing = [...used].filter(id => !ids.has(id));
+          if (missing.length) {
+            console.error('Missing HTML IDs:', missing.join(', '));
+            process.exit(1);
+          }
+          console.log('All app.js DOM IDs exist in index.html.');
+          NODE
