@@ -11,6 +11,7 @@ Application web mobile de discussion anonyme entre membres d'une classe, avec es
 - Annonces d'établissement soumises à validation.
 - Espace d'administration avec compte e-mail/mot de passe séparé de la session de discussion.
 - Création d'établissement et génération d'un code de partage.
+- Création de classes rattachées à un établissement et génération de leurs codes d'accès.
 - Gestion des rôles membre/modérateur et nomination des modérateurs de classe.
 
 ## Configuration Supabase
