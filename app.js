@@ -16,6 +16,7 @@ function setAuthMode(mode){
  $("authTitle").textContent=convert?"Protège ton compte":mode==="signup"?"Crée ton compte":"Content de te revoir";
  $("authIntro").textContent=convert?"Ajoute un e-mail et un mot de passe pour conserver tes groupes et ton identité.":mode==="signup"?"Inscris-toi pour discuter, rejoindre des groupes et jouer anonymement.":"Connecte-toi pour retrouver tes groupes et tes conversations.";
  $("accountName").classList.toggle("hidden",mode==="login"&&!convert);
+ $("confirmLabel").classList.toggle("hidden",mode==="login"&&!convert);$("accountConfirm").classList.toggle("hidden",mode==="login"&&!convert);
  $("authSubmit").textContent=convert?"Sécuriser mon compte":mode==="signup"?"Créer mon compte":"Se connecter";
  $("authSwitchText").textContent=convert?"Ton compte est déjà protégé ?":mode==="signup"?"Tu as déjà un compte ?":"Nouveau sur ENTRE NOUS ?";
  $("authSwitch").textContent=convert?"Se connecter":mode==="signup"?"Se connecter":"Créer un compte";
@@ -32,6 +33,7 @@ async function submitAuth(){
  const email=$("accountEmail").value.trim().toLowerCase(),password=$("accountPassword").value,name=$("accountName").value.trim();
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return say("authNotice","Saisis une adresse e-mail valide.");
  if(password.length<8)return say("authNotice","Le mot de passe doit contenir au moins 8 caractères.");
+ if((authMode==="signup"||needsAccountUpgrade)&&password!==$("accountConfirm").value)return say("authNotice","Les deux mots de passe ne correspondent pas.");
  if((authMode==="signup"||needsAccountUpgrade)&&name.length<2)return say("authNotice","Saisis ton nom (2 caractères minimum).");
  $("authSubmit").disabled=true;say("authNotice","Traitement en cours…");
  try{
