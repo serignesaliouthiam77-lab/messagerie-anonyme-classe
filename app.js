@@ -3,7 +3,7 @@ let user=null,pseudo="",activeGroup=null,channel=null,memberNames=new Map(),send
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,msg)=>$(id).textContent=msg;
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
-function show(id){["authPanel","home","createPanel","chat"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function show(id){["authPanel","home","accountPanel","createPanel","chat"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 let authMode="signup",needsAccountUpgrade=false;
 async function ensureProfile(){
  const {data:profile,error}=await supabaseClient.from("profiles").select("user_id").eq("user_id",user.id).maybeSingle();
@@ -19,6 +19,7 @@ function setAuthMode(mode){
  $("authSubmit").textContent=convert?"Sécuriser mon compte":mode==="signup"?"Créer mon compte":"Se connecter";
  $("authSwitchText").textContent=convert?"Ton compte est déjà protégé ?":mode==="signup"?"Tu as déjà un compte ?":"Nouveau sur ENTRE NOUS ?";
  $("authSwitch").textContent=convert?"Se connecter":mode==="signup"?"Se connecter":"Créer un compte";
+ $("forgotPassword").classList.toggle("hidden",mode!=="login"||convert);
 }
 async function auth(){
  const {data:{session},error}=await supabaseClient.auth.getSession();if(error)throw error;
@@ -53,12 +54,70 @@ async function submitAuth(){
  }catch(e){say("authNotice",e.message||"Une erreur est survenue.")}
  finally{$("authSubmit").disabled=false}
 }
+
+async function sendPasswordReset(){
+ const email=$("accountEmail").value.trim().toLowerCase();
+ if(!email)return say("authNotice","Saisis ton adresse e-mail d’abord.");
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ say("authNotice",error?error.message:"Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé.");
+}
+async function saveProfile(){
+ const display=$("profileName").value.trim(),emoji=$("profileEmoji").value.trim()||"👻",bio=$("profileBio").value.trim();
+ if(display.length<2)return say("profileNotice","Le nom affiché doit contenir au moins 2 caractères.");
+ const {error}=await supabaseClient.from("profiles").upsert({user_id:user.id,display_name:display,avatar_emoji:emoji,bio},{onConflict:"user_id"});
+ if(error)return say("profileNotice",error.message);
+ await supabaseClient.auth.updateUser({data:{display_name:display}});
+ $("profileAvatar").textContent=emoji;say("profileNotice","Profil enregistré.");toast("Profil mis à jour.");
+}
+async function openAccount(){
+ const {data,error}=await supabaseClient.from("profiles").select("display_name,avatar_emoji,bio").eq("user_id",user.id).single();
+ if(error)return toast(error.message);
+ $("profileName").value=data.display_name||"";$("profileEmoji").value=data.avatar_emoji||"👻";$("profileBio").value=data.bio||"";$("profileEmail").value=user.email||"";
+ $("profileAvatar").textContent=data.avatar_emoji||"👻";say("profileNotice","");show("accountPanel");
+}
+async function logout(){
+ if(!confirm("Te déconnecter de ENTRE NOUS ?"))return;
+ const {error}=await supabaseClient.auth.signOut();if(error)return toast(error.message);
+ user=null;activeGroup=null;if(channel){await supabaseClient.removeChannel(channel);channel=null}
+ $("accountEmail").value="";$("accountPassword").value="";say("authNotice","");show("authPanel");setAuthMode("login");
+}
+async function loadPolls(){
+ if(!activeGroup)return;
+ const {data:polls,error}=await supabaseClient.from("community_polls").select("id,question,author_id,created_at,ends_at,community_poll_options(id,label),community_poll_votes(id,option_id,user_id)").eq("group_id",activeGroup.id).order("created_at",{ascending:false}).limit(25);
+ if(error){say("pollNotice",error.message);return}
+ const list=$("pollList");list.innerHTML="";
+ if(!polls?.length){list.innerHTML='<p class="muted">Aucun jeu pour le moment. Lance le premier vote !</p>';return}
+ polls.forEach(p=>{
+  const mine=(p.community_poll_votes||[]).some(v=>v.user_id===user.id),card=document.createElement("article");card.className="poll-card";
+  const title=document.createElement("h4");title.textContent=p.question;card.appendChild(title);
+  (p.community_poll_options||[]).forEach(o=>{
+   const count=(p.community_poll_votes||[]).filter(v=>v.option_id===o.id).length;
+   const btn=document.createElement("button");btn.className="poll-choice";btn.textContent=o.label+" · "+count+" vote"+(count>1?"s":"");btn.disabled=mine||!!(p.ends_at&&new Date(p.ends_at)<new Date());btn.onclick=()=>votePoll(p.id,o.id);card.appendChild(btn);
+  });
+  const info=document.createElement("small");info.textContent=mine?"Tu as déjà voté.":(p.ends_at&&new Date(p.ends_at)<new Date()?"Vote terminé":"Vote anonyme");card.appendChild(info);list.appendChild(card);
+ });
+}
+async function createPoll(){
+ const question=$("pollQuestion").value.trim(),options=[...document.querySelectorAll(".poll-option-input")].map(x=>x.value.trim()).filter(Boolean);
+ if(question.length<5||options.length<2)return say("pollNotice","Écris une question et au moins deux choix.");
+ if(new Set(options.map(x=>x.toLowerCase())).size!==options.length)return say("pollNotice","Les choix doivent être différents.");
+ try{
+  const {data:p,error}=await supabaseClient.from("community_polls").insert({group_id:activeGroup.id,author_id:user.id,question}).select("id").single();if(error)throw error;
+  const {error:oe}=await supabaseClient.from("community_poll_options").insert(options.map(label=>({poll_id:p.id,label})));if(oe)throw oe;
+  $("pollQuestion").value="";document.querySelectorAll(".poll-option-input").forEach(x=>x.value="");say("pollNotice","Vote publié !");await loadPolls();
+ }catch(e){say("pollNotice",e.message)}
+}
+async function votePoll(pollId,optionId){
+ const {error}=await supabaseClient.from("community_poll_votes").insert({poll_id:pollId,option_id:optionId,user_id:user.id});
+ if(error){toast(error.code==="23505"?"Tu as déjà voté.":error.message);return}toast("Ton vote est enregistré.");await loadPolls();
+}
+
 function makeCard(g,joined=false){const el=document.createElement("article");el.className="group-card";el.innerHTML='<div><strong>'+esc(g.name)+'</strong><p>'+esc(g.description||"")+'</p><small>'+(g.visibility==="public"?"🌍 Public":"🔒 Privé")+'</small></div><button class="secondary">'+(joined?"Ouvrir":"Rejoindre")+'</button>';el.querySelector("button").onclick=()=>joined?openGroup(g):joinPublic(g);return el}
 async function loadGroups(){try{await auth();const [{data:pub,error:e1},{data:mine,error:e2}]=await Promise.all([supabaseClient.from("community_groups").select("id,name,description,visibility,join_code,owner_id").eq("visibility","public").order("created_at",{ascending:false}).limit(50),supabaseClient.from("community_group_members").select("group_id,anonymous_name,community_groups(id,name,description,visibility,join_code,owner_id)")]);if(e1)throw e1;if(e2)throw e2;$("publicGroups").innerHTML="";(pub||[]).forEach(g=>$("publicGroups").appendChild(makeCard(g,(mine||[]).some(m=>m.group_id===g.id))));if(!pub?.length)$("publicGroups").innerHTML='<p class="muted">Aucun groupe public pour le moment.</p>';$("myGroups").innerHTML="";(mine||[]).forEach(m=>{if(m.community_groups)$("myGroups").appendChild(makeCard(m.community_groups,true))});if(!mine?.length)$("myGroups").innerHTML='<p class="muted">Tu n’as rejoint aucun groupe.</p>'}catch(e){say("joinNotice",e.message);$("publicGroups").innerHTML='<p class="muted">Impossible de charger les groupes. Vérifie la configuration Supabase.</p>'}}
 async function joinPublic(g){const p=prompt("Choisis ton pseudo anonyme (2 à 30 caractères)");if(!p)return;try{const {data:id,error}=await supabaseClient.rpc("join_community_group",{p_join_code:g.join_code,p_anonymous_name:p.trim()});if(error)throw error;await loadGroups();openGroup({...g,id},p.trim())}catch(e){toast(e.message)}}
 async function joinByCode(){const code=$("joinCode").value.trim().toUpperCase(),p=$("joinPseudo").value.trim();if(!code||p.length<2||p.length>30)return say("joinNotice","Saisis un code et un pseudo de 2 à 30 caractères.");try{await auth();const {data:id,error}=await supabaseClient.rpc("join_community_group",{p_join_code:code,p_anonymous_name:p});if(error)throw error;const {data:g,error:ge}=await supabaseClient.from("community_groups").select("*").eq("id",id).single();if(ge)throw ge;await loadGroups();openGroup(g,p);say("joinNotice","")}catch(e){say("joinNotice",e.message)}}
 async function createGroup(){const name=$("groupName").value.trim(),description=$("groupDescription").value.trim(),p=$("creatorPseudo").value.trim(),visibility=document.querySelector('input[name="visibility"]:checked').value;if(name.length<2||p.length<2)return say("createNotice","Nom du groupe et pseudo (2 caractères minimum) obligatoires.");try{await auth();const {data:g,error}=await supabaseClient.from("community_groups").insert({name,description,visibility,owner_id:user.id}).select("*").single();if(error)throw error;const {data:joinedId,error:me}=await supabaseClient.rpc("join_community_group",{p_join_code:g.join_code,p_anonymous_name:p});if(me)throw me;if(joinedId!==g.id)throw new Error("Impossible de confirmer ton adhésion au groupe.");await loadGroups();openGroup(g,p);toast("Groupe créé ! Code : "+g.join_code)}catch(e){say("createNotice",e.message)}}
-async function openGroup(g,p){activeGroup=g;isOwner=g.owner_id===user.id;isModerator=false;const {data:modRow}=await supabaseClient.from("community_group_moderators").select("user_id").eq("group_id",g.id).eq("user_id",user.id).maybeSingle();isModerator=!!modRow;$("manageMods").classList.toggle("hidden",!isOwner);$("modPanel").classList.add("hidden");if(p)pseudo=p;else{const {data:m}=await supabaseClient.from("community_group_members").select("anonymous_name").eq("group_id",g.id).eq("user_id",user.id).single();pseudo=m?.anonymous_name||"Anonyme"}$("chatName").textContent=g.name;$("chatMeta").textContent=(g.visibility==="public"?"Groupe public":"Groupe privé")+" · Pseudo : "+pseudo;$("copyCode").onclick=()=>{navigator.clipboard?.writeText(g.join_code).then(()=>toast("Code copié : "+g.join_code)).catch(()=>toast("Code : "+g.join_code))};show("chat");if(isOwner)await loadModerators();await loadMessages();subscribe()}
+async function openGroup(g,p){activeGroup=g;isOwner=g.owner_id===user.id;isModerator=false;const {data:modRow}=await supabaseClient.from("community_group_moderators").select("user_id").eq("group_id",g.id).eq("user_id",user.id).maybeSingle();isModerator=!!modRow;$("manageMods").classList.toggle("hidden",!isOwner);$("modPanel").classList.add("hidden");if(p)pseudo=p;else{const {data:m}=await supabaseClient.from("community_group_members").select("anonymous_name").eq("group_id",g.id).eq("user_id",user.id).single();pseudo=m?.anonymous_name||"Anonyme"}$("chatName").textContent=g.name;$("chatMeta").textContent=(g.visibility==="public"?"Groupe public":"Groupe privé")+" · Pseudo : "+pseudo;$("copyCode").onclick=()=>{navigator.clipboard?.writeText(g.join_code).then(()=>toast("Code copié : "+g.join_code)).catch(()=>toast("Code : "+g.join_code))};show("chat");if(isOwner)await loadModerators();await loadMessages();await loadPolls();subscribe()}
 async function loadMessages(){const {data:members,error:me}=await supabaseClient.from("community_group_members").select("user_id,anonymous_name").eq("group_id",activeGroup.id);if(me)throw me;memberNames=new Map((members||[]).map(m=>[m.user_id,m.anonymous_name]));const {data,error}=await supabaseClient.from("community_messages").select("id,sender_id,content,created_at").eq("group_id",activeGroup.id).is("hidden_at",null).order("created_at",{ascending:true}).limit(150);if(error)throw error;$("messages").innerHTML="";if(!data?.length)$("messages").innerHTML='<p class="muted">La discussion commence ici. Envoie le premier message !</p>';(data||[]).forEach(renderMessage)}
 function renderMessage(m){if($("messages").querySelector("#m"+m.id))return;const mine=m.sender_id===user.id,el=document.createElement("article");el.id="m"+m.id;el.className="message"+(mine?" mine":"");const d=new Date(m.created_at);el.innerHTML='<div class="msg-head"><b>'+esc(mine?pseudo:(memberNames.get(m.sender_id)||"Anonyme"))+'</b><small>'+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</small></div><p>'+esc(m.content)+'</p><button class="report">'+(mine?"Supprimer":"Signaler")+'</button>';el.querySelector("button").onclick=()=>mine||isOwner||isModerator?deleteMessage(m.id):reportMessage(m.id);$("messages").appendChild(el);$("messages").scrollTop=$("messages").scrollHeight}
 async function send(e){e.preventDefault();const content=$("messageInput").value.trim();if(!content||sending)return;sending=true;try{const {error}=await supabaseClient.from("community_messages").insert({group_id:activeGroup.id,sender_id:user.id,content});if(error)throw error;$("messageInput").value=""}catch(e){toast(e.message)}finally{sending=false}}
@@ -89,4 +148,4 @@ async function removeModerator(id){
 }
 
 function subscribe(){if(channel)supabaseClient.removeChannel(channel);channel=supabaseClient.channel("community-"+activeGroup.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"community_messages",filter:"group_id=eq."+activeGroup.id},async p=>{if(p.new.hidden_at)return;if(!memberNames.has(p.new.sender_id)){const {data}=await supabaseClient.from("community_group_members").select("user_id,anonymous_name").eq("group_id",activeGroup.id);(data||[]).forEach(m=>memberNames.set(m.user_id,m.anonymous_name))}renderMessage(p.new)}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"community_messages",filter:"group_id=eq."+activeGroup.id},p=>{if(p.new.hidden_at)document.getElementById("m"+p.new.id)?.remove()}).on("postgres_changes",{event:"DELETE",schema:"public",table:"community_messages",filter:"group_id=eq."+activeGroup.id},p=>document.getElementById("m"+p.old.id)?.remove()).subscribe()}
-$("authSubmit").onclick=submitAuth;$("authSwitch").onclick=()=>{if(needsAccountUpgrade){needsAccountUpgrade=false;setAuthMode("login");return}setAuthMode(authMode==="signup"?"login":"signup");say("authNotice","")};$("manageMods").onclick=()=>{$("modPanel").classList.toggle("hidden");if(!$("modPanel").classList.contains("hidden"))loadModerators()};$("addModerator").onclick=addModerator;$("newGroupBtn").onclick=()=>show("createPanel");$("refreshBtn").onclick=loadGroups;$("joinBtn").onclick=joinByCode;$("createBtn").onclick=createGroup;$("chatBack").onclick=()=>{if(channel)supabaseClient.removeChannel(channel);channel=null;show("home");loadGroups()};document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("home"));$("sendForm").onsubmit=send;auth().then(ok=>{if(ok)loadGroups()}).catch(e=>{show("authPanel");say("authNotice",e.message)});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+$("authSubmit").onclick=submitAuth;$("forgotPassword").onclick=sendPasswordReset;$("accountBtn").onclick=openAccount;$("accountBack").onclick=()=>show("home");$("saveProfile").onclick=saveProfile;$("logoutBtn").onclick=logout;$("changePassword").onclick=()=>{const p=prompt("Nouveau mot de passe (8 caractères minimum)");if(!p)return;if(p.length<8)return toast("Mot de passe trop court.");supabaseClient.auth.updateUser({password:p}).then(({error})=>toast(error?error.message:"Mot de passe modifié."))};$("gamesToggle").onclick=()=>{$("gamesPanel").classList.toggle("hidden");if(!$("gamesPanel").classList.contains("hidden"))loadPolls()};$("createPoll").onclick=createPoll;$("authSwitch").onclick=()=>{if(needsAccountUpgrade){needsAccountUpgrade=false;setAuthMode("login");return}setAuthMode(authMode==="signup"?"login":"signup");say("authNotice","")};$("manageMods").onclick=()=>{$("modPanel").classList.toggle("hidden");if(!$("modPanel").classList.contains("hidden"))loadModerators()};$("addModerator").onclick=addModerator;$("newGroupBtn").onclick=()=>show("createPanel");$("refreshBtn").onclick=loadGroups;$("joinBtn").onclick=joinByCode;$("createBtn").onclick=createGroup;$("chatBack").onclick=()=>{if(channel)supabaseClient.removeChannel(channel);channel=null;show("home");loadGroups()};document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("home"));$("sendForm").onsubmit=send;auth().then(ok=>{if(ok)loadGroups()}).catch(e=>{show("authPanel");say("authNotice",e.message)});supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){show("authPanel");setAuthMode("login");const next=prompt("Choisis ton nouveau mot de passe (8 caractères minimum)");if(next&&next.length>=8)supabaseClient.auth.updateUser({password:next}).then(({error})=>say("authNotice",error?error.message:"Mot de passe modifié."));else if(next)say("authNotice","Mot de passe trop court.")}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
