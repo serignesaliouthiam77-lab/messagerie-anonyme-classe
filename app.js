@@ -3,7 +3,7 @@ let user=null,pseudo="",activeGroup=null,channel=null,memberNames=new Map(),send
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,msg)=>$(id).textContent=msg;
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
-function show(id){["authPanel","home","accountPanel","createPanel","chat"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function show(id){["authPanel","resetPanel","home","accountPanel","createPanel","chat"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 let authMode="signup",needsAccountUpgrade=false;
 async function ensureProfile(){
  const {data:profile,error}=await supabaseClient.from("profiles").select("user_id").eq("user_id",user.id).maybeSingle();
@@ -57,12 +57,26 @@ async function submitAuth(){
  finally{$("authSubmit").disabled=false}
 }
 
+const APP_URL="https://serignesaliouthiam77-lab.github.io/messagerie-anonyme-classe/";
 async function sendPasswordReset(){
  const email=$("accountEmail").value.trim().toLowerCase();
  if(!email)return say("authNotice","Saisis ton adresse e-mail d’abord.");
- const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
- say("authNotice",error?error.message:"Si cette adresse correspond à un compte, un lien de réinitialisation sera envoyé.");
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:APP_URL});
+ say("authNotice",error?error.message:"Si cette adresse correspond à un compte, un lien de réinitialisation a été envoyé. Ouvre-le sur cette application.");
 }
+async function saveRecoveredPassword(){
+ const password=$("recoveryPassword").value,confirmPassword=$("recoveryConfirm").value;
+ if(password.length<8)return say("recoveryNotice","Le mot de passe doit contenir au moins 8 caractères.");
+ if(password!==confirmPassword)return say("recoveryNotice","Les deux mots de passe ne correspondent pas.");
+ $("recoverySubmit").disabled=true;say("recoveryNotice","Enregistrement du nouveau mot de passe…");
+ const {error}=await supabaseClient.auth.updateUser({password});
+ $("recoverySubmit").disabled=false;
+ if(error){say("recoveryNotice",error.message);return}
+ $("recoveryPassword").value="";$("recoveryConfirm").value="";
+ say("recoveryNotice","Mot de passe modifié ! Tu peux maintenant te connecter.");
+ setTimeout(()=>{show("authPanel");setAuthMode("login");say("authNotice","Mot de passe modifié. Connecte-toi avec ton nouveau mot de passe.");},1200);
+}
+
 async function saveProfile(){
  const display=$("profileName").value.trim(),emoji=$("profileEmoji").value.trim()||"👻",bio=$("profileBio").value.trim();
  if(display.length<2)return say("profileNotice","Le nom affiché doit contenir au moins 2 caractères.");
@@ -150,4 +164,4 @@ async function removeModerator(id){
 }
 
 function subscribe(){if(channel)supabaseClient.removeChannel(channel);channel=supabaseClient.channel("community-"+activeGroup.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"community_messages",filter:"group_id=eq."+activeGroup.id},async p=>{if(p.new.hidden_at)return;if(!memberNames.has(p.new.sender_id)){const {data}=await supabaseClient.from("community_group_members").select("user_id,anonymous_name").eq("group_id",activeGroup.id);(data||[]).forEach(m=>memberNames.set(m.user_id,m.anonymous_name))}renderMessage(p.new)}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"community_messages",filter:"group_id=eq."+activeGroup.id},p=>{if(p.new.hidden_at)document.getElementById("m"+p.new.id)?.remove()}).on("postgres_changes",{event:"DELETE",schema:"public",table:"community_messages",filter:"group_id=eq."+activeGroup.id},p=>document.getElementById("m"+p.old.id)?.remove()).on("postgres_changes",{event:"INSERT",schema:"public",table:"community_polls",filter:"group_id=eq."+activeGroup.id},()=>{if(!$("gamesPanel").classList.contains("hidden"))loadPolls()}).on("postgres_changes",{event:"INSERT",schema:"public",table:"community_poll_options"},()=>{if(!$("gamesPanel").classList.contains("hidden"))loadPolls()}).on("postgres_changes",{event:"INSERT",schema:"public",table:"community_poll_votes"},()=>{if(!$("gamesPanel").classList.contains("hidden"))loadPolls()}).subscribe()}
-$("authSubmit").onclick=submitAuth;$("forgotPassword").onclick=sendPasswordReset;$("accountBtn").onclick=openAccount;$("accountBack").onclick=()=>show("home");$("saveProfile").onclick=saveProfile;$("logoutBtn").onclick=logout;$("changePassword").onclick=()=>{const p=prompt("Nouveau mot de passe (8 caractères minimum)");if(!p)return;if(p.length<8)return toast("Mot de passe trop court.");supabaseClient.auth.updateUser({password:p}).then(({error})=>toast(error?error.message:"Mot de passe modifié."))};$("gamesToggle").onclick=()=>{$("gamesPanel").classList.toggle("hidden");if(!$("gamesPanel").classList.contains("hidden"))loadPolls()};$("createPoll").onclick=createPoll;$("authSwitch").onclick=()=>{if(needsAccountUpgrade){needsAccountUpgrade=false;setAuthMode("login");return}setAuthMode(authMode==="signup"?"login":"signup");say("authNotice","")};$("manageMods").onclick=()=>{$("modPanel").classList.toggle("hidden");if(!$("modPanel").classList.contains("hidden"))loadModerators()};$("addModerator").onclick=addModerator;$("newGroupBtn").onclick=()=>show("createPanel");$("refreshBtn").onclick=loadGroups;$("joinBtn").onclick=joinByCode;$("createBtn").onclick=createGroup;$("chatBack").onclick=()=>{if(channel)supabaseClient.removeChannel(channel);channel=null;show("home");loadGroups()};document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("home"));$("sendForm").onsubmit=send;auth().then(ok=>{if(ok)loadGroups()}).catch(e=>{show("authPanel");say("authNotice",e.message)});supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){show("authPanel");setAuthMode("login");const next=prompt("Choisis ton nouveau mot de passe (8 caractères minimum)");if(next&&next.length>=8)supabaseClient.auth.updateUser({password:next}).then(({error})=>say("authNotice",error?error.message:"Mot de passe modifié."));else if(next)say("authNotice","Mot de passe trop court.")}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+$("authSubmit").onclick=submitAuth;$("forgotPassword").onclick=sendPasswordReset;$("recoverySubmit").onclick=saveRecoveredPassword;$("accountBtn").onclick=openAccount;$("accountBack").onclick=()=>show("home");$("saveProfile").onclick=saveProfile;$("logoutBtn").onclick=logout;$("changePassword").onclick=()=>{const p=prompt("Nouveau mot de passe (8 caractères minimum)");if(!p)return;if(p.length<8)return toast("Mot de passe trop court.");supabaseClient.auth.updateUser({password:p}).then(({error})=>toast(error?error.message:"Mot de passe modifié."))};$("gamesToggle").onclick=()=>{$("gamesPanel").classList.toggle("hidden");if(!$("gamesPanel").classList.contains("hidden"))loadPolls()};$("createPoll").onclick=createPoll;$("authSwitch").onclick=()=>{if(needsAccountUpgrade){needsAccountUpgrade=false;setAuthMode("login");return}setAuthMode(authMode==="signup"?"login":"signup");say("authNotice","")};$("manageMods").onclick=()=>{$("modPanel").classList.toggle("hidden");if(!$("modPanel").classList.contains("hidden"))loadModerators()};$("addModerator").onclick=addModerator;$("newGroupBtn").onclick=()=>show("createPanel");$("refreshBtn").onclick=loadGroups;$("joinBtn").onclick=joinByCode;$("createBtn").onclick=createGroup;$("chatBack").onclick=()=>{if(channel)supabaseClient.removeChannel(channel);channel=null;show("home");loadGroups()};document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show("home"));$("sendForm").onsubmit=send;auth().then(ok=>{if(ok)loadGroups()}).catch(e=>{show("authPanel");say("authNotice",e.message)});supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){user=session?.user||null;show("resetPanel");say("recoveryNotice","Choisis un nouveau mot de passe pour ton compte.");}});if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
