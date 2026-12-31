@@ -1,7 +1,18 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#071a33"><meta name="description" content="ENTRE NOUS — crée des groupes et échange anonymement."><title>ENTRE NOUS 👻</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg"><link rel="stylesheet" href="style.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="supabase.js" defer></script><script src="app.js" defer></script></head>
 <body><main class="app"><header class="topbar"><div class="logo">👻</div><div><h1>ENTRE <span>NOUS</span></h1><p>Des groupes privés ou publics. Des échanges anonymes.</p></div><span class="online"></span></header>
-<section id="home" class="panel"><div class="eyebrow">BIENVENUE DANS TA COMMUNAUTÉ</div><h2>Parle librement.<br><span>Reste anonyme.</span></h2><p class="intro">Crée un groupe, rejoins une communauté et échange sous un pseudo.</p>
+<section id="authPanel" class="panel auth-panel hidden">
+<div class="eyebrow">BIENVENUE SUR ENTRE NOUS</div><h2 id="authTitle">Crée ton compte</h2>
+<p class="intro" id="authIntro">Inscris-toi pour discuter, rejoindre des groupes et jouer anonymement.</p>
+<label for="accountName">Nom ou prénom</label><input id="accountName" maxlength="50" autocomplete="name" placeholder="Ton nom">
+<label for="accountEmail">Adresse e-mail</label><input id="accountEmail" type="email" maxlength="120" autocomplete="email" placeholder="exemple@email.com">
+<label for="accountPassword">Mot de passe</label><input id="accountPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum">
+<button id="authSubmit" class="primary auth-submit">Créer mon compte</button>
+<p id="authNotice" class="notice"></p>
+<p class="auth-switch"><span id="authSwitchText">Tu as déjà un compte ?</span> <button id="authSwitch" class="text-button" type="button">Se connecter</button></p>
+<p class="auth-privacy">Ton nom et ton e-mail restent privés. Dans les groupes, les autres voient ton pseudonyme anonyme.</p>
+</section>
+<section id="home" class="panel hidden"><div class="eyebrow">BIENVENUE DANS TA COMMUNAUTÉ</div><h2>Parle librement.<br><span>Reste anonyme.</span></h2><p class="intro">Crée un groupe, rejoins une communauté et échange sous un pseudo.</p>
 <div class="actions"><button id="newGroupBtn" class="primary">＋ Créer un groupe</button><button id="refreshBtn" class="secondary">Actualiser</button></div>
 <div class="join"><h3>🔑 Rejoindre avec un code</h3><input id="joinCode" placeholder="Code d’invitation" maxlength="12"><input id="joinPseudo" placeholder="Ton pseudo anonyme" maxlength="30"><button id="joinBtn" class="primary">Rejoindre le groupe</button><p id="joinNotice" class="notice"></p></div>
 <div class="section-title">🌍 Groupes publics</div><div id="publicGroups" class="group-list"><p class="muted">Chargement des groupes…</p></div>
