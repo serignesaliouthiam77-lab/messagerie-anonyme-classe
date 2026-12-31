@@ -12,6 +12,13 @@
 <p class="auth-switch"><span id="authSwitchText">Tu as déjà un compte ?</span> <button id="authSwitch" class="text-button" type="button">Se connecter</button></p>
 <p class="auth-privacy">Ton nom et ton e-mail restent privés. Dans les groupes, les autres voient ton pseudonyme anonyme.</p>
 </section>
+<section id="resetPanel" class="panel hidden">
+<div class="eyebrow">SÉCURITÉ DU COMPTE</div><h2>Nouveau mot de passe</h2>
+<p class="intro">Choisis un nouveau mot de passe pour retrouver ton compte ENTRE NOUS.</p>
+<label for="recoveryPassword">Nouveau mot de passe</label><input id="recoveryPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8 caractères minimum">
+<label for="recoveryConfirm">Confirmer le nouveau mot de passe</label><input id="recoveryConfirm" type="password" minlength="8" autocomplete="new-password" placeholder="Répète ton mot de passe">
+<button id="recoverySubmit" class="primary auth-submit">Enregistrer le nouveau mot de passe</button><p id="recoveryNotice" class="notice"></p>
+</section>
 <section id="home" class="panel hidden"><div class="home-toolbar"><div class="eyebrow">BIENVENUE DANS TA COMMUNAUTÉ</div><button id="accountBtn" class="secondary">👤 Mon compte</button></div><h2>Parle librement.<br><span>Reste anonyme.</span></h2><p class="intro">Crée un groupe, rejoins une communauté et échange sous un pseudo.</p>
 <div class="actions"><button id="newGroupBtn" class="primary">＋ Créer un groupe</button><button id="refreshBtn" class="secondary">Actualiser</button></div>
 <div class="join"><h3>🔑 Rejoindre avec un code</h3><input id="joinCode" placeholder="Code d’invitation" maxlength="12"><input id="joinPseudo" placeholder="Ton pseudo anonyme" maxlength="30"><button id="joinBtn" class="primary">Rejoindre le groupe</button><p id="joinNotice" class="notice"></p></div>
