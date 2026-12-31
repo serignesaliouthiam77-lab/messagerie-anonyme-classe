@@ -1,7 +1,7 @@
 {
-  "name": "ÉCHOCLASSE",
-  "short_name": "ÉCHOCLASSE",
-  "description": "Crée des groupes et échange sous un pseudo.",
+  "name": "ENTRE NOUS",
+  "short_name": "ENTRE NOUS",
+  "description": "Crée des groupes et échange anonymement.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
