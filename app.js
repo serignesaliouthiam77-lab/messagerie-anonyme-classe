@@ -3,7 +3,7 @@ let user=null,pseudo="",activeGroup=null,channel=null,memberNames=new Map(),send
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,msg)=>$(id).textContent=msg;
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
-function show(id){["home","createPanel","chat"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function show(id){["authPanel","home","createPanel","chat"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
 let authMode="signup",needsAccountUpgrade=false;
 async function ensureProfile(){
  const {data:profile,error}=await supabaseClient.from("profiles").select("user_id").eq("user_id",user.id).maybeSingle();
