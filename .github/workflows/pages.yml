@@ -1,4 +1,4 @@
-name: Deploy DAKAR ANONYME to GitHub Pages
+name: Deploy ENTRE NOUS to GitHub Pages
 on:
   push:
     branches: [main]
