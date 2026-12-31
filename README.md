@@ -1,4 +1,4 @@
-# DAKAR ANONYME 👻
+# ENTRE NOUS 👻
 
 Application web mobile de discussion anonyme entre membres d'une classe, avec espaces multi-établissements et modération.
 
@@ -20,11 +20,11 @@ Activer également l'inscription e-mail/mot de passe pour les comptes d'administ
 
 Le navigateur utilise uniquement l'URL du projet et sa clé publishable. Ne jamais placer une clé `service_role` ou une clé secrète dans le frontend.
 
-Les migrations de structure, d'administration, de modération et d'optimisation RLS sont déjà appliquées au projet Supabase DAKAR ANONYME V1.
+Les migrations de structure, d'administration, de modération et d'optimisation RLS sont déjà appliquées au projet Supabase ENTRE NOUS V1.
 
 ## Premier démarrage administrateur
 1. Ouvrir l'application.
-2. Dans **Administration DAKAR ANONYME**, créer un compte avec une adresse e-mail et un mot de passe.
+2. Dans **Administration ENTRE NOUS**, créer un compte avec une adresse e-mail et un mot de passe.
 3. Si Supabase demande une confirmation e-mail, confirmer l'adresse puis se connecter.
 4. Créer un établissement : son code d'accès s'affiche dans le tableau de bord.
 5. Les élèves rejoignent l'établissement avec ce code depuis l'écran d'accueil.
