@@ -1,4 +1,4 @@
-name: Validate DAKAR ANONYME
+name: Validate ENTRE NOUS
 
 on:
   pull_request:
