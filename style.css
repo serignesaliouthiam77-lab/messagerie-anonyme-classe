@@ -36,3 +36,36 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .chat-status-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.chat-status-row .notice{margin:8px 0}.chat-status-row .text-button{font-size:10px;padding:7px 9px}.receipt{display:block;text-align:right;font-size:10px;color:#8197ab;margin:3px 0 0}.receipt.is-read{color:#087bd5;font-weight:700}
 
 .group-card-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}.unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:#087bd5;color:#fff;font-size:10px;font-weight:850}
+
+
+/* ENTRE NOUS — écran de discussion inspiré de WhatsApp */
+.app:has(#chat:not(.hidden)) .topbar{display:none}
+.app:has(#chat:not(.hidden)) footer{display:none}
+.app:has(#chat:not(.hidden)) #bottomNav{display:none!important}
+#chat.chat:not(.hidden){height:100dvh;min-height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;padding:0 12px calc(8px + env(safe-area-inset-bottom));background:#071a33;color:#edf6ff}
+#chat #chatBack{flex:0 0 auto;display:flex;align-items:center;gap:8px;width:100%;min-height:54px;padding:0 5px;border-bottom:1px solid #ffffff16;color:#eaf5ff;font-size:13px}
+#chat .chat-head{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:7px;min-height:66px;padding:9px 2px;border-bottom:1px solid #ffffff18}
+#chat .chat-head>div{flex:1;min-width:0}
+#chat .chat-head h2{color:#fff;font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+#chat .chat-head .muted{color:#a9c1d8}
+#chat .chat-head button{background:#123858;color:#d8edff;border:1px solid #285273;border-radius:18px;white-space:nowrap}
+#chat .mod-panel,#chat .games-panel{flex:0 0 auto;max-height:35vh;overflow:auto;background:#102b45;border-color:#285273;color:#eaf5ff}
+#chat .mod-panel h3,#chat .games-title h3,#chat .poll-card h4,#chat .poll-create h4{color:#eaf5ff}
+#chat .mod-panel .muted,#chat .games-panel .muted{color:#a9c1d8}
+#chat .chat-status-row{flex:0 0 auto;min-height:38px;padding:3px 2px}
+#chat .chat-status-row .notice{color:#9eb8cf;font-size:10px}
+#chat .chat-status-row .text-button{color:#7bcaff}
+#chat .messages{flex:1 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:13px 3px 16px;gap:9px;background:#0b2238}
+#chat .message{max-width:86%;background:#183b59;border:1px solid #244b6a;border-radius:15px 15px 15px 4px;padding:9px 11px;color:#f1f7fc;box-shadow:0 2px 5px #00000012}
+#chat .message.mine{align-self:flex-end;background:#075b78;border-color:#0c718e;border-radius:15px 15px 4px 15px}
+#chat .msg-head b{color:#8bd4ff}
+#chat .msg-head small,#chat .receipt{color:#b3c7d8}
+#chat .receipt.is-read{color:#72d1ff}
+#chat .message p{color:#f5f9fc;font-size:14px;line-height:1.45}
+#chat .report{color:#a9c1d8}
+#chat .composer{flex:0 0 auto;position:relative;z-index:2;align-items:center;gap:8px;padding:9px 0 calc(5px + env(safe-area-inset-bottom));border-top:1px solid #ffffff18;background:#071a33}
+#chat .composer input{min-width:0;min-height:46px;padding:12px 16px;border:1px solid #294c68;border-radius:24px;background:#142f49;color:#fff;font-size:14px}
+#chat .composer input::placeholder{color:#9ab0c4}
+#chat .composer button{width:46px;height:46px;flex:0 0 46px;border-radius:50%;background:#087db0;color:white;font-size:20px;box-shadow:0 3px 10px #0003}
+#chat .composer button:disabled{opacity:.55}
+#chat .hint{flex:0 0 auto;color:#8ea8bf;font-size:9px;margin:5px 3px 0}
