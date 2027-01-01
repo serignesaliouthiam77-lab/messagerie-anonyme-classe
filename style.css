@@ -158,3 +158,32 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #chat .composer button{background:#00a884;color:#fff}
 #chat .hint{background:#efeae2;color:#738187;padding:3px 12px 8px}
 @media(max-width:380px){.brand-lockup h1{font-size:17px}.top-icon{width:36px}}
+
+
+/* Profil / Paramètres — cartes claires et accessibles */
+#accountPanel{max-width:720px;margin:0 auto;padding:18px 16px 30px}
+#accountPanel .profile-summary{display:flex;align-items:center;gap:14px;margin:12px 0 20px}
+#accountPanel .profile-summary h2{margin:0;font-size:22px}
+#accountPanel .profile-summary .muted{margin:4px 0 0;font-size:12px}
+#accountPanel .profile-avatar{display:grid;place-items:center;width:68px;height:68px;flex:0 0 68px;border-radius:50%;background:#e3f3ed;border:2px solid #b8e0d2;font-size:34px}
+#accountPanel .settings-card{margin:12px 0;padding:15px;border:1px solid #e1e9e7;border-radius:16px;background:#fff;box-shadow:0 2px 8px #173c3010}
+#accountPanel .settings-card h3{margin:0 0 12px;color:#075e54;font-size:15px}
+#accountPanel .settings-card label:not(.setting-toggle){display:block;margin:10px 0 5px;color:#36505a;font-size:12px}
+#accountPanel .settings-card input:not([type=checkbox]),#accountPanel .settings-card textarea{width:100%;margin:0 0 5px}
+#accountPanel .settings-card button{margin-top:9px}
+#accountPanel .setting-toggle{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid #edf1ef}
+#accountPanel .setting-toggle span{display:flex;flex-direction:column;gap:3px}
+#accountPanel .setting-toggle b{font-size:13px;color:#213d48}
+#accountPanel .setting-toggle small{font-size:11px;color:#71838a}
+#accountPanel .setting-toggle input{width:20px;height:20px;accent-color:#00a884;flex:0 0 auto}
+#accountPanel .settings-card .muted{font-size:12px;line-height:1.45}
+#accountPanel .favorites-list{margin-top:10px}
+#accountPanel .favorite-item{padding:10px 0;border-top:1px solid #e9efed}
+#accountPanel .favorite-item p{margin:0 0 4px;color:#203b47;font-size:13px}
+#accountPanel .favorite-item small{color:#75868c;font-size:10px}
+#accountPanel .favorite-item button{float:right;margin:0;padding:2px 5px;font-size:11px}
+#accountPanel .danger{background:#fff0ef;color:#a52b28;border:1px solid #f2cecb;border-radius:12px;padding:10px 14px}
+#chat .message-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:2px}
+#chat .message-actions button{border:0;background:transparent;padding:1px 3px;font-size:10px;color:#74858b}
+#chat .message-actions .favorite-toggle{font-size:15px;color:#a17a24}
+#chat .message-actions .report{font-size:9px}
