@@ -187,3 +187,45 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #chat .message-actions button{border:0;background:transparent;padding:1px 3px;font-size:10px;color:#74858b}
 #chat .message-actions .favorite-toggle{font-size:15px;color:#a17a24}
 #chat .message-actions .report{font-size:9px}
+
+
+/* Palette officielle ENTRE NOUS : bleu nuit, blanc et bleu clair */
+.topbar{background:linear-gradient(135deg,#071a33,#0c345b);color:#fff}
+.brand-lockup h1 span{color:#56c2ff}
+.top-icon{color:#dceeff}
+.top-icon:active{background:#ffffff18}
+.search-row{background:#edf5fc;color:#168df0;border:1px solid #dce9f5}
+.search-row input{color:#17324e}
+.search-row input::placeholder{color:#7b91a8}
+.main-menu{background:#f9fcff;border:1px solid #dce9f5;box-shadow:0 8px 30px #071a3330}
+.main-menu button{background:#f9fcff;color:#173f62}
+.main-menu button:active{background:#e9f3fc}
+.nav-item.active{color:#168df0}
+.nav-item.active span{background:#e5f3ff}
+#accountPanel .settings-card h3{color:#17466f}
+#accountPanel .profile-avatar{background:#e9f4ff;border-color:#cfe5f8}
+#accountPanel .setting-toggle input{accent-color:#168df0}
+#chat.chat:not(.hidden){background:#071a33;color:#edf5fc}
+#chat .chat-topbar{background:linear-gradient(135deg,#071a33,#0c345b);border-bottom:1px solid #ffffff18}
+#chat .chat-back-icon{color:#fff}
+#chat .chat-avatar{background:#174b79}
+#chat .chat-title-wrap h2{color:#fff}
+#chat .chat-title-wrap p{color:#bdd5e9}
+#chat .chat-actions button{background:#e9f3fc;border-color:#d1e3f3;color:#14527e}
+#chat .game-toggle{background:#e9f3fc;border-color:#d1e3f3;color:#14527e}
+#chat .chat-status-row{background:#071a33}
+#chat .chat-status-row .notice{color:#9eb8cf}
+#chat .chat-status-row .text-button{color:#56c2ff}
+#chat .messages{background:#0b2238}
+#chat .message{background:#fff;border:1px solid #dce8f3;color:#17324e}
+#chat .message.mine{background:#dff2ff;border-color:#c8e7fb}
+#chat .msg-head b{color:#0878c9}
+#chat .msg-head small,#chat .receipt{color:#8ca0b5}
+#chat .receipt.is-read{color:#168df0}
+#chat .message p{color:#17324e}
+#chat .message .report{color:#8a9caf}
+#chat .composer{background:#071a33}
+#chat .composer input{background:#f9fcff;border:1px solid #d7e4f0;color:#17324e}
+#chat .composer input::placeholder{color:#7b91a8}
+#chat .composer button{background:#168df0;color:#fff}
+#chat .hint{background:#071a33;color:#91a3b6}
