@@ -229,3 +229,6 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #chat .composer input::placeholder{color:#7b91a8}
 #chat .composer button{background:#168df0;color:#fff}
 #chat .hint{background:#071a33;color:#91a3b6}
+
+/* Bouton invitation toujours visible et bien identifiable */
+#chat .chat-actions #copyCode.invite-button{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;min-width:82px;min-height:40px;padding:8px 12px;background:#168df0!important;border:1px solid #56baff!important;color:#fff!important;font-size:12px;font-weight:850;box-shadow:0 2px 8px #0003}
