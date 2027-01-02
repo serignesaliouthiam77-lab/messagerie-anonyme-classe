@@ -131,7 +131,7 @@ async function loadFavorites(){
 async function logout(){
  if(!confirm("Te déconnecter de ENTRE NOUS ?"))return;
  const {error}=await supabaseClient.auth.signOut();if(error)return toast(error.message);
- user=null;activeGroup=null;if(channel){await supabaseClient.removeChannel(channel);channel=null}
+ user=null;activeGroup=null;activeDirect=null;if(channel){await supabaseClient.removeChannel(channel);channel=null}if(directChannel){await supabaseClient.removeChannel(directChannel);directChannel=null}if(directInboxChannel){await supabaseClient.removeChannel(directInboxChannel);directInboxChannel=null}
  $("accountEmail").value="";$("accountPassword").value="";say("authNotice","");show("authPanel");setAuthMode("login");
 }
 async function shareGroupInvite(g){if(!g?.join_code)return toast("Code d’invitation indisponible.");const inviteUrl=new URL(location.href);inviteUrl.search="";inviteUrl.hash="";inviteUrl.searchParams.set("join",g.join_code);const link=inviteUrl.toString();try{if(navigator.share){await navigator.share({title:"Rejoins "+g.name+" sur ENTRE NOUS",text:"Tu es invité(e) à rejoindre notre groupe privé sur ENTRE NOUS :",url:link});toast("Invitation partagée !")}else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(link);toast("Lien copié ! Colle-le dans WhatsApp.")}else{window.prompt("Copie ce lien et envoie-le sur WhatsApp :",link)}}catch(e){if(e?.name==="AbortError"){window.prompt("Partage annulé. Tu peux copier le lien ici :",link)}else{try{await navigator.clipboard.writeText(link);toast("Lien copié ! Colle-le dans WhatsApp.")}catch{window.prompt("Copie ce lien et envoie-le sur WhatsApp :",link)}}}}
