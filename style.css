@@ -249,3 +249,8 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .group-card-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:8px;background:#fff;color:#173f62;text-align:left;font-size:12px;font-weight:750}
 .group-card-menu button:active{background:#e9f3fc}
 @media(max-width:380px){.group-card{gap:6px;padding:9px}.group-card-actions{gap:4px}.group-card-actions .home-open{font-size:10px;padding:7px 8px}.group-card-actions .group-more{width:35px;height:35px;min-height:35px}}
+
+/* Les cartes de groupe s'ouvrent au toucher ; le menu ⋮ garde ses actions propres. */
+.group-card{cursor:pointer;}
+.group-card:focus-visible{outline:3px solid #168df0;outline-offset:2px;}
+.group-card-menu-wrap{position:relative;z-index:2;}
