@@ -178,6 +178,35 @@ async function removeModerator(id){
 }
 
 function subscribe(){if(channel)supabaseClient.removeChannel(channel);const groupId=activeGroup.id;channel=supabaseClient.channel("community-"+groupId).on("postgres_changes",{event:"INSERT",schema:"public",table:"community_messages",filter:"group_id=eq."+groupId},async p=>{if(activeGroup?.id!==groupId||p.new.hidden_at)return;if(!memberNames.has(p.new.sender_id)){const {data}=await supabaseClient.from("community_group_members").select("user_id,anonymous_name").eq("group_id",activeGroup.id);(data||[]).forEach(m=>memberNames.set(m.user_id,m.anonymous_name))}renderMessage(p.new);if(p.new.sender_id!==user.id){if(!document.hidden&&!$("chat").classList.contains("hidden"))markMessagesRead([p.new]);else if("Notification" in window&&Notification.permission==="granted"){const title=activeGroup.name,body=(memberNames.get(p.new.sender_id)||"Un membre")+" : "+p.new.content.slice(0,100);navigator.serviceWorker?.ready.then(reg=>reg.showNotification(title,{body,icon:"./icon.svg",tag:p.new.id,data:{url:"./?group="+encodeURIComponent(groupId)}})).catch(()=>{})}}}).on("postgres_changes",{event:"UPDATE",schema:"public",table:"community_messages",filter:"group_id=eq."+groupId},p=>{if(activeGroup?.id===groupId&&p.new.hidden_at)document.getElementById("m"+p.new.id)?.remove()}).on("postgres_changes",{event:"DELETE",schema:"public",table:"community_messages",filter:"group_id=eq."+groupId},p=>{if(activeGroup?.id===groupId)document.getElementById("m"+p.old.id)?.remove()}).on("postgres_changes",{event:"INSERT",schema:"public",table:"community_message_reads"},p=>{if(activeGroup?.id===groupId&&p.new.user_id!==user.id){if(!readUsers.has(p.new.message_id))readUsers.set(p.new.message_id,new Set());readUsers.get(p.new.message_id).add(p.new.user_id);updateReceipt(p.new.message_id)}}).subscribe(status=>{if(status==="SUBSCRIBED")say("chatStatus","Connecté · Messages à jour");else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")say("chatStatus","Connexion instable · Reconnexion en cours…");else if(status==="CLOSED")say("chatStatus","Discussion déconnectée")})}
+
+/* Navigation tactile ENTRE NOUS : balayage horizontal sans bloquer le scroll vertical. */
+(()=>{
+ let startX=0,startY=0,startTarget=null;
+ const ignored='input,textarea,select,button,a,[contenteditable="true"],.group-card,.group-card-menu';
+ document.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1){startTarget=null;return}
+  const t=e.target;
+  if(t.closest(ignored)){startTarget=null;return}
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;startTarget=t;
+ },{passive:true});
+ document.addEventListener("touchend",e=>{
+  if(!startTarget||e.changedTouches.length!==1)return;
+  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+  startTarget=null;
+  if(Math.abs(dx)<85||Math.abs(dy)>65||Math.abs(dx)<Math.abs(dy)*1.35)return;
+  const homeVisible=!$("home").classList.contains("hidden");
+  const profileVisible=!$("accountPanel").classList.contains("hidden");
+  const chatVisible=!$("chat").classList.contains("hidden");
+  const createVisible=!$("createPanel").classList.contains("hidden");
+  // Sur les écrans principaux : gauche = Profil, droite = Discussions.
+  if(homeVisible&&dx<0){setMainTab("profile");return}
+  if(profileVisible&&dx>0){setMainTab("discussions");return}
+  // Dans une conversation ou un écran de création : glisser vers la droite pour revenir.
+  if(dx>0&&chatVisible){$("chatBack").click();return}
+  if(dx>0&&createVisible){const back=$("createPanel").querySelector("[data-back]");if(back)back.click()}
+ },{passive:true});
+})();
+
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setMainTab(b.dataset.tab));
 $("searchToggle").onclick=()=>{$("conversationSearch").focus();$("conversationSearch").scrollIntoView({block:"nearest",behavior:"smooth"})};
 $("savePreferences").onclick=savePreferences;
