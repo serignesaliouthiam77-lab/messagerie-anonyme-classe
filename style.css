@@ -267,3 +267,22 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #groupSettingsPanel .group-settings-member{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 2px;border-top:1px solid #e7eef5}
 #groupSettingsPanel .group-settings-member strong{font-size:13px;color:#17324e}
 #groupSettingsPanel .group-settings-member small{font-size:11px;color:#168df0;font-weight:700}
+
+/* Outils de messagerie et préférences de groupe */
+.chat-search-wrap{padding:5px 12px;background:#0b263e}
+.chat-search-wrap input{margin:0;padding:8px 13px;border-radius:18px;background:#17354f;border-color:#294c68;color:#fff;font-size:12px}
+.message-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap;margin-top:5px}
+.message-actions button{border:0;background:transparent;color:#a9c1d8;font-size:10px;padding:3px 5px}
+.message-actions .favorite-toggle,.message-actions .react-toggle{font-size:14px}
+.reaction-summary{font-size:11px;color:#bce5ff;margin-top:3px;min-height:0}
+.group-settings-member{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid #e6edf4}
+.group-settings-member strong{font-size:12px}.group-settings-member small{font-size:10px;color:#1682d1}
+.group-settings-card>.danger,.group-settings-card>.secondary{margin:8px 6px 0 0}
+.dark-mode{background:#071a33;color:#e9f4ff}
+.dark-mode .app,.dark-mode .panel,.dark-mode .home-panel{background:#0c2238;color:#e9f4ff}
+.dark-mode .panel h2,.dark-mode .section-title,.dark-mode .group-card strong,.dark-mode .settings-card h3{color:#e9f4ff}
+.dark-mode .group-card,.dark-mode .settings-card,.dark-mode .empty-state{background:#102b45;border-color:#285273;color:#e9f4ff}
+.dark-mode input,.dark-mode textarea{background:#102b45;border-color:#285273;color:#fff}
+.dark-mode .bottom-nav,.dark-mode footer{background:#0b263e;border-color:#285273;color:#a9c1d8}
+.dark-mode .account-pill{background:#123858;color:#eaf5ff;border-color:#285273}
+.dark-mode .muted{color:#a9c1d8}
