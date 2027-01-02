@@ -235,3 +235,17 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 
 /* Invitation accessible depuis chaque groupe sur l’accueil */
 .group-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}.group-card-actions .home-invite{background:#168df0!important;border:1px solid #56baff!important;color:#fff!important;font-weight:850;min-height:38px;padding:8px 10px}.group-card-actions .home-open{min-height:38px;padding:8px 10px}@media(max-width:380px){.group-card{gap:6px;padding:9px}.group-card-actions{gap:4px}.group-card-actions .home-invite,.group-card-actions .home-open{font-size:10px;padding:7px 8px}}
+
+
+/* Menu ⋮ propre à chaque groupe sur l'accueil */
+.group-card{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.group-card-info{flex:1;min-width:0}
+.group-card-info strong,.group-card-info p{overflow-wrap:anywhere}
+.group-card-actions{position:relative;flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.group-card-actions .home-open{min-height:38px;padding:8px 12px}
+.group-card-menu-wrap{position:relative}
+.group-card-actions .group-more{width:38px;height:38px;min-height:38px;padding:0;border:1px solid #d5e5f3;border-radius:50%;background:#eaf4ff;color:#14527e;font-size:24px;line-height:1}
+.group-card-menu{position:absolute;right:0;top:43px;z-index:60;min-width:190px;padding:5px;border:1px solid #dce9f5;border-radius:12px;background:#fff;box-shadow:0 8px 24px #071a3330}
+.group-card-menu button{display:block;width:100%;padding:11px 12px;border:0;border-radius:8px;background:#fff;color:#173f62;text-align:left;font-size:12px;font-weight:750}
+.group-card-menu button:active{background:#e9f3fc}
+@media(max-width:380px){.group-card{gap:6px;padding:9px}.group-card-actions{gap:4px}.group-card-actions .home-open{font-size:10px;padding:7px 8px}.group-card-actions .group-more{width:35px;height:35px;min-height:35px}}
