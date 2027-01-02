@@ -307,7 +307,7 @@ async function deleteMessage(message){const own=message.sender_id===user.id;if(!
 async function loadGroupReports(){
  const box=$("groupReportQueue");if(!box||!activeGroup)return;
  box.innerHTML='<p class="muted">Chargement des signalements…</p>';
- const {data,error}=await supabaseClient.from("community_message_reports").select("id,reason,created_at,message:community_messages(id,content,sender_id)").order("created_at",{ascending:false}).limit(50);
+ const {data,error}=await supabaseClient.from("community_message_reports").select("id,reason,created_at,message:community_messages!inner(id,content,sender_id,group_id)").eq("message.group_id",activeGroup.id).order("created_at",{ascending:false}).limit(50);
  if(error){box.innerHTML='<p class="muted">Signalements indisponibles : '+esc(error.message)+'</p>';return}
  const reports=(data||[]).filter(r=>r.message&&document.getElementById("messages")&&activeGroup);
  box.innerHTML="";
