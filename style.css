@@ -286,3 +286,6 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .dark-mode .bottom-nav,.dark-mode footer{background:#0b263e;border-color:#285273;color:#a9c1d8}
 .dark-mode .account-pill{background:#123858;color:#eaf5ff;border-color:#285273}
 .dark-mode .muted{color:#a9c1d8}
+
+/* Réponses aux messages et actions rapides */
+.reply-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 5px;padding:8px 11px;border-left:3px solid #55c2ff;border-radius:9px;background:#12344e;color:#eaf6ff}.reply-preview small{display:block;color:#8bd4ff;font-size:10px;font-weight:800}.reply-preview p{margin:3px 0 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}.reply-preview button{border:0;background:transparent;color:#d9edfc;font-size:17px}.reply-quote{margin:2px 0 7px;padding:6px 8px;border-left:3px solid #73cfff;border-radius:5px;background:#ffffff12;color:#bfe7ff;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.message-actions{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:5px}.message-actions button{border:0;background:#ffffff12;color:#b8d9ed;border-radius:8px;padding:4px 6px;font-size:9px}.message-actions button:active{background:#ffffff25}
