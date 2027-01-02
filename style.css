@@ -289,3 +289,12 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 
 /* Réponses aux messages et actions rapides */
 .reply-preview{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px 5px;padding:8px 11px;border-left:3px solid #55c2ff;border-radius:9px;background:#12344e;color:#eaf6ff}.reply-preview small{display:block;color:#8bd4ff;font-size:10px;font-weight:800}.reply-preview p{margin:3px 0 0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}.reply-preview button{border:0;background:transparent;color:#d9edfc;font-size:17px}.reply-quote{margin:2px 0 7px;padding:6px 8px;border-left:3px solid #73cfff;border-radius:5px;background:#ffffff12;color:#bfe7ff;font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.message-actions{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin-top:5px}.message-actions button{border:0;background:#ffffff12;color:#b8d9ed;border-radius:8px;padding:4px 6px;font-size:9px}.message-actions button:active{background:#ffffff25}
+
+/* Phase 2 — pièces jointes et messages vocaux */
+#chat .composer .composer-tool{width:38px;height:42px;flex:0 0 38px;border-radius:13px;background:#123858;color:#bfe7ff;border:1px solid #285273;font-size:20px;box-shadow:none}
+#chat .composer .composer-tool:disabled{opacity:.5}
+.message-attachment{display:flex;flex-direction:column;gap:5px;margin:7px 0;max-width:100%}
+.message-attachment-image,.message-attachment-video{display:block;width:100%;max-width:280px;max-height:230px;object-fit:contain;border-radius:10px;background:#06192a}
+.message-attachment-audio{display:block;width:min(280px,70vw);max-width:100%;height:38px}
+.message-attachment a{color:#8bd4ff;font-size:12px;font-weight:700;overflow-wrap:anywhere}
+.attachment-meta{color:#9db7ca;font-size:9px}
