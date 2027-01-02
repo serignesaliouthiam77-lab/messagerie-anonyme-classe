@@ -317,3 +317,7 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 #chat .reply-quote:active{background:#ffffff24}
 #chat .message-highlight{outline:2px solid #73cfff;box-shadow:0 0 0 5px #73cfff25;transition:outline .2s ease,box-shadow .2s ease}
 .group-card{touch-action:pan-y;transition:transform .18s ease}
+
+/* Gestes supplémentaires : glisser un groupe vers le bas pour couper/rétablir ses notifications ; glisser un message vers la gauche pour ouvrir ses actions. */
+.group-card{touch-action:pan-y;}
+#chat .message{touch-action:pan-y;}
