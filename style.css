@@ -298,3 +298,11 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .message-attachment-audio{display:block;width:min(280px,70vw);max-width:100%;height:38px}
 .message-attachment a{color:#8bd4ff;font-size:12px;font-weight:700;overflow-wrap:anywhere}
 .attachment-meta{color:#9db7ca;font-size:9px}
+
+/* Menu contextuel des messages */
+#chat .message{position:relative}
+#chat .message-actions{position:relative;display:flex;justify-content:flex-end;align-items:center;margin-top:4px}
+#chat .message-actions .message-menu-toggle{width:28px;height:25px;padding:0;border:1px solid #3a627d;border-radius:9px;background:#12344e;color:#bfe7ff;font-size:18px;line-height:1}
+#chat .message-menu{position:absolute;right:0;bottom:calc(100% + 5px);z-index:12;display:flex;flex-direction:column;min-width:145px;max-width:190px;padding:5px;border:1px solid #315b78;border-radius:12px;background:#102d47;box-shadow:0 10px 26px #0007}
+#chat .message-menu button{width:100%;padding:8px 10px;border:0;border-radius:8px;background:transparent;color:#eaf6ff;text-align:left;font-size:11px}
+#chat .message-menu button:active{background:#24516e}
