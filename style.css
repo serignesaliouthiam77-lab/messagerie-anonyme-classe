@@ -232,3 +232,6 @@ footer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 
 /* Bouton invitation toujours visible et bien identifiable */
 #chat .chat-actions #copyCode.invite-button{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;justify-content:center;min-width:82px;min-height:40px;padding:8px 12px;background:#168df0!important;border:1px solid #56baff!important;color:#fff!important;font-size:12px;font-weight:850;box-shadow:0 2px 8px #0003}
+
+/* Invitation accessible depuis chaque groupe sur l’accueil */
+.group-card-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}.group-card-actions .home-invite{background:#168df0!important;border:1px solid #56baff!important;color:#fff!important;font-weight:850;min-height:38px;padding:8px 10px}.group-card-actions .home-open{min-height:38px;padding:8px 10px}@media(max-width:380px){.group-card{gap:6px;padding:9px}.group-card-actions{gap:4px}.group-card-actions .home-invite,.group-card-actions .home-open{font-size:10px;padding:7px 8px}}
